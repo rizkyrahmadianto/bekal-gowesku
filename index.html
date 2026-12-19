@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rencana Bekal Gowes Jarak Jauh</title>
+<meta name="claude:search" content="Kalkulator interaktif untuk merencanakan bekal gowes jarak jauh dengan road bike. Isi jarak, kecepatan, cuaca, jam start, jumlah bidon, dan gel, lalu dapat timeline per kilometer, jadwal minum, makan, dan isi ulang. Mirip kalkulator fueling atau kartu stem.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf0ee;--card:#fbfdfc;--ink:#12201d;--mute:#52645f;--line:#cbd8d4;--acc:#0b6e68;--acc-ink:#fff;--stop:#f2b705;--warn:#b4421a;--warn-bg:#fbe9e1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1917;--card:#172522;--ink:#e6f0ed;--mute:#91a8a2;--line:#2b3f3a;--acc:#3fc1b5;--acc-ink:#05211e;--warn:#ff9a72;--warn-bg:#3a2119;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1917;--card:#172522;--ink:#e6f0ed;--mute:#91a8a2;--line:#2b3f3a;--acc:#3fc1b5;--acc-ink:#05211e;--warn:#ff9a72;--warn-bg:#3a2119;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Archivo,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:800;margin:8px 0 6px;letter-spacing:-.02em}
+h2{font-size:20px;font-weight:800;margin:28px 0 10px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:56ch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.f{margin-bottom:16px}.f:last-child{margin-bottom:0}
+.f>label,.f>.l{display:block;font-weight:600;margin-bottom:6px}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.chips button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;min-height:42px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+details .f{margin-top:14px}
+.alert{border-radius:12px;padding:12px 14px;margin:20px 0 0;background:var(--warn-bg);color:var(--warn);font-weight:600}
+.alert.ok{background:var(--card);color:var(--mute);border:1px solid var(--line);font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.st b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.st span{font-size:13px;color:var(--mute)}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin:4px 0}
+.route{list-style:none;margin:0;padding:0 0 0 26px;border-left:3px solid var(--line);margin-left:6px}
+.route li{position:relative;padding:0 0 18px 14px}
+.route li::before{content:"";position:absolute;left:-36px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
+.route li.stop::before{background:var(--stop);border-color:var(--stop);width:18px;height:18px;left:-38px;top:3px}
+.route li.gel::before{background:var(--acc)}
+.route li.warn::before{border-color:var(--warn)}
+.t{font-weight:800}.km{color:var(--mute);font-size:14px;margin-left:6px}
+.route p{margin:2px 0 0}
+.note{font-size:13px;color:var(--mute);margin-top:28px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}.btn{font:600 16px Archivo,system-ui,sans-serif;background:var(--acc);color:var(--acc-ink);border:0;border-radius:10px;padding:11px 16px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.btn[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Rencana bekal gowes jarak jauh</h1>
+<p class="lead">Isi data ridemu, lalu dapat setup bidon, jumlah gel, dan timeline per kilometer. Prototipe untuk uji logika sebelum dibuat versi final.</p>
+
+<section class="panel" aria-label="Input">
+<div class="f"><span class="l">Jarak (km)</span><div class="chips" data-k="km" data-t="n"><button data-v="50">50</button><button data-v="100">100</button><button data-v="150">150</button><button data-v="200">200</button><button data-v="300">300</button></div></div>
+<div class="row">
+<div class="f"><label for="speed">Average speed moving (km/jam)</label><input id="speed" type="number" min="12" max="40" step="0.5" data-k="speed" inputmode="decimal"><div class="hint">Ragu? Pilih yang lebih lambat.</div></div>
+<div class="f"><label for="start">Jam start</label><input id="start" type="time" data-k="start"></div>
+</div>
+<div class="f"><span class="l">Cuaca</span><div class="chips" data-k="weather"><button data-v="sejuk">Sejuk, di bawah 28°C</button><button data-v="panas">Panas, 28-34°C</button><button data-v="terik">Terik, 35°C ke atas</button></div></div>
+<div class="f"><label for="elev">Total elevasi (meter)</label><input id="elev" type="number" min="0" max="6000" step="50" data-k="elev" inputmode="numeric"><div class="hint" id="eh"></div></div>
+<div class="f"><span class="l">Sumber karbo</span><div class="chips" data-k="fuel"><button data-v="gel">Gel saja</button><button data-v="both">Gel dan makan</button><button data-v="food">Makan saja</button></div></div>
+<div class="row">
+<div class="f"><label for="nstop">Istirahat berapa kali</label><select id="nstop" data-k="nstop"><option value="auto">Otomatis</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+<div class="f"><span class="l">Tiap istirahat (menit)</span><div class="chips" data-k="sd" data-t="n"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="20">20</button></div></div>
+</div>
+<details open><summary>Bidon, sepeda, dan data pribadi</summary>
+<div class="row">
+<div class="f"><label for="nb">Jumlah bidon</label><select id="nb" data-k="nb"><option>1</option><option>2</option><option>3</option></select></div>
+<div class="f"><label for="size">Volume per bidon</label><select id="size" data-k="size"><option value="600">600 ml</option><option value="750">750 ml</option><option value="1000">1000 ml</option></select></div>
+</div>
+<div class="f"><span class="l">Isi tiap bidon</span><div id="bots"></div><div class="hint">Karbo = gula + garam (sekitar 60 g/L). Elektrolit = garam tanpa gula.</div></div>
+<div class="row">
+<div class="f"><label for="chain">Chainring depan</label><select id="chain" data-k="chain"><option>50/34</option><option>52/36</option><option>53/39</option><option>46/30</option><option value="40">Single 40T</option></select></div>
+<div class="f"><label for="cass">Sproket belakang</label><select id="cass" data-k="cass"><option>11-25</option><option>11-28</option><option>11-30</option><option>11-32</option><option>11-34</option><option>11-36</option></select></div>
+</div>
+<div class="row">
+<div class="f"><label for="bw">Berat badan (kg)</label><input id="bw" type="number" min="40" max="130" data-k="bw" inputmode="numeric"></div>
+<div class="f"><label for="longest">Ride terjauh (km)</label><input id="longest" type="number" min="10" max="400" data-k="longest" inputmode="numeric"></div>
+</div>
+</details>
+</section>
+
+<div id="out" aria-live="polite"></div>
+<p class="note">Estimasi umum, bukan saran medis. Punya kondisi kesehatan khusus atau di bawah 18 tahun? Tanya dokter dulu. Uji semua makanan, gel, dan racikan bidon saat latihan, bukan di hari event.</p>
+</main>
+<script>
+var S={km:100,speed:21,weather:'panas',elev:600,fuel:'both',nb:2,size:750,b:['karbo','elek','elek'],bw:65,longest:70,start:'05:00',chain:'50/34',cass:'11-32',nstop:'auto',sd:10},LAST={};
+var $=function(s){return document.querySelector(s)};
+var f=function(x,d){return x.toFixed(d||0).replace('.',',')};
+function hm(m){m=Math.round(m);m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function dur(m){m=Math.round(m);return Math.floor(m/60)+' jam '+(m%60)+' menit'}
+var BL={air:'Air putih',elek:'Elektrolit',karbo:'Karbo'};
+function calc(){
+ var km=S.km,gpk=S.elev/km,es=Math.max(S.speed,8)*Math.max(.7,1-.007*gpk),mh=km/es;
+ var rate=({sejuk:500,panas:650,terik:800}[S.weather])*Math.min(1.2,Math.max(.85,S.bw/70));
+ var fluid=rate*mh,cap=S.nb*S.size,refills=Math.max(0,Math.ceil(fluid/cap)-1);
+ var auto=Math.max(Math.ceil(km/60)-1,refills);if(S.weather==='terik'&&km>=100)auto++;auto=Math.min(auto,8);
+ var n=S.nstop==='auto'?auto:+S.nstop;
+ var cr=mh<=2.5?40:(mh<=5?50:60),ct=cr*mh;
+ var bs=S.b.slice(0,S.nb),kb=bs.filter(function(x){return x==='karbo'}).length,nk=bs.filter(function(x){return x!=='air'}).length;
+ var mixC=Math.min(fluid/1000*kb/S.nb*60,ct),rem=Math.max(0,ct-mixC),gels=0,solid=rem;
+ if(S.fuel==='gel'){gels=Math.round(rem/25);solid=0}else if(S.fuel==='both'){gels=Math.round(rem*.55/25);solid=rem-gels*25}
+ var conc={sejuk:400,panas:600,terik:800}[S.weather];
+ var cp=S.chain.split('/').map(Number),sm=Math.min.apply(null,cp),mx=+S.cass.split('-')[1],lr=sm/mx;
+ var stops=[];for(var i=1;i<=n;i++)stops.push(km*i/(n+1));
+ return{km:km,gpk:gpk,es:es,mh:mh,rate:rate,fluid:fluid,cap:cap,refills:refills,n:n,sd:S.sd,ct:ct,cr:cr,mixC:mixC,gels:gels,solid:Math.max(0,solid),conc:conc,na:fluid/1000*conc*nk/S.nb,stops:stops,total:mh*60+n*S.sd,bs:bs,sm:sm,mx:mx,lr:lr,low:lr*8.8};
+}
+function render(){
+ var c=calc(),st=S.start.split(':'),s0=(+st[0])*60+(+st[1]||0);
+ $('#eh').textContent='Sekitar '+f(c.gpk,1)+' m per km'+(c.gpk>=15?', rute cukup menanjak':'');
+ var tAt=function(x){var k=0;c.stops.forEach(function(sk){if(sk<x)k++});return s0+x/c.es*60+k*c.sd};
+ var ev=[{km:0,t:s0,c:'',h:'Start',p:'Mulai di bawah target speed. Minum 2-3 teguk tiap 10-15 menit, jangan tunggu haus.'}];
+ if(c.km>=50&&S.fuel!=='gel')ev.push({km:c.es*.5,c:'',h:'Snack kecil',p:'Pisang atau bar, sekitar 25 g karbo, dengan air.'});
+ c.stops.forEach(function(x,i){ev.push({km:x,c:'stop',h:'Stop '+(i+1)+', '+c.sd+' menit',p:S.fuel==='gel'?'Isi ulang semua bidon, minum, regangkan badan, cek kondisi kaki.':'Isi ulang semua bidon, makan ringan (lontong, roti isi, pisang), minum teh manis atau elektrolit, regangkan badan.'})});
+ for(var j=0;j<c.gels;j++)ev.push({km:c.km*(c.gels===1?.5:.25+.65*j/(c.gels-1)),c:'gel',h:'Gel '+(j+1),p:'Telan bersama air putih, bukan bersama minuman karbo pekat.'});
+ var ratio=(c.km/S.longest-1)*100;
+ if(S.longest<c.km&&S.longest>=20)ev.push({km:S.longest,c:'warn',h:'Melewati ride terjauhmu',p:'Mulai dari sini tubuhmu di wilayah baru. Pelankan, makan tepat waktu, jangan mengejar speed.'});
+ ev.push({km:c.km,c:'',h:'Finish',p:'Minum dan makan dalam 30 menit setelahnya. Beri buffer 15-20 menit untuk tanjakan atau macet.'});
+ ev.sort(function(a,b){return a.km-b.km});
+ ev.forEach(function(e){e.tt=e.t!==undefined?e.t:tAt(e.km)});
+ var rows=ev.map(function(e){return '<li class="'+e.c+'"><span class="t">'+hm(e.tt)+'</span><span class="km">km '+f(e.km)+'</span><p><b>'+e.h+'</b></p><p>'+e.p+'</p></li>'}).join('');
+ var w='';
+ if(ratio>40)w+='<div class="alert">Lonjakan jarak '+f(ratio)+'% dari ride terjauhmu, cukup besar. Targetkan finish nyaman, bukan cepat.</div>';
+ else if(ratio>20)w+='<div class="alert ok">Lonjakan jarak '+f(ratio)+'% dari ride terjauhmu. Wajar, asal pace dijaga dan makan tepat waktu.</div>';
+ if(c.n<c.refills)w+='<div class="alert">Dengan '+c.n+' stop, cairan kurang. Bidonmu '+c.cap+' ml, butuh sekitar '+f(c.fluid/1000,1)+' L, jadi minimal '+c.refills+' kali isi ulang.</div>';
+ if(c.gpk>=15&&c.lr>1.2)w+='<div class="alert">Tanjakan cukup banyak ('+f(c.gpk,1)+' m/km) tapi gear terendahmu '+c.sm+'x'+c.mx+' (rasio '+f(c.lr,2)+'). Kadens 70 di gear itu sekitar '+f(c.low)+' km/jam. Pertimbangkan sproket lebih besar atau jalan kaki di tanjakan terberat.</div>';
+ else w+='<div class="alert ok">Gear terendah '+c.sm+'x'+c.mx+' (rasio '+f(c.lr,2)+'): kadens 70 sekitar '+f(c.low)+' km/jam di tanjakan.</div>';
+ var bl=c.bs.map(function(x,i){return '<li>Bidon '+(i+1)+': '+BL[x]+(x==='karbo'?' (sekitar 60 g/L)':'')+'</li>'}).join('');
+ var salt=c.conc/2300,sn=Math.round(c.solid/25);
+ var setup=['Bidon: '+S.nb+' x '+S.size+' ml']; c.bs.forEach(function(x,i){setup.push('Bidon '+(i+1)+': '+BL[x])});
+ setup.push(S.fuel==='food'?'Tanpa gel':c.gels+' gel (sekitar 25 g karbo per gel)');
+ if(S.fuel!=='gel')setup.push('Makanan padat: sekitar '+f(c.solid)+' g karbo ('+sn+' pisang atau potong lontong)');
+ setup.push('Garam: sekitar '+f(salt,2)+' sendok teh per liter bidon elektrolit atau karbo');
+ var html=w+'<h2>Ringkasan</h2><div class="stats">'+
+ '<div class="st"><b>'+dur(c.total)+'</b><span>total dengan stop, finish sekitar '+hm(s0+c.total)+'</span></div>'+
+ '<div class="st"><b>'+f(c.fluid/1000,1)+' L</b><span>cairan, sekitar '+f(c.rate)+' ml/jam</span></div>'+
+ '<div class="st"><b>'+f(c.ct)+' g</b><span>karbo, '+f(c.cr)+' g/jam</span></div>'+
+ '<div class="st"><b>'+f(c.na)+' mg</b><span>natrium total</span></div>'+
+ '<div class="st"><b>'+c.n+'x</b><span>stop, '+c.sd+' menit tiap stop</span></div></div>'+
+ '<div class="alert ok">Speed efektif '+f(c.es,1)+' km/jam setelah koreksi elevasi. Waktu bergerak '+dur(c.mh*60)+'.</div>'+
+ '<h2>Setup bekal</h2><div class="panel"><ul class="plain">'+setup.map(function(s){return '<li>'+s+'</li>'}).join('')+'</ul></div>'+
+ '<h2>Sebelum start</h2><div class="panel"><ul class="plain"><li><b>'+hm(s0-90)+'</b> sarapan utama: nasi atau ketan, telur, pisang. Hindari yang berminyak dan pedas.</li><li><b>'+hm(s0-30)+'</b> pisang atau roti selai, plus 300-400 ml air.</li><li>Cek ban, rantai, lampu, tool kit, ban dalam cadangan, uang tunai dan kartu.</li></ul></div>'+
+ '<h2>Timeline di jalan</h2><ol class="route">'+rows+'</ol>'+
+ '<h2>Kirim hasilnya</h2><div class="actions"><a class="btn" id="wa" target="_blank" rel="noopener">Kirim teks ke WhatsApp</a><button class="btn" id="cp">Salin teks</button><button class="btn" id="im">Buat gambar</button></div><div id="pv"></div>';
+ $('#out').innerHTML=html;
+ var lines=ev.map(function(e){return {t:hm(e.tt),k:'km '+f(e.km),h:e.h,c:e.c}});
+ var sub='Start '+S.start+', finish sekitar '+hm(s0+c.total)+', '+f(c.es,1)+' km/jam';
+ var txt='*Bekal gowes '+S.km+' km*\n'+sub+'\n\nCairan '+f(c.fluid/1000,1)+' L, karbo '+f(c.ct)+' g, natrium '+f(c.na)+' mg, '+c.n+'x stop '+c.sd+' menit\n\n*Setup*\n'+setup.map(function(s){return '- '+s}).join('\n')+'\n\n*Timeline*\n'+lines.map(function(l){return l.t+'  '+l.k+'  '+l.h}).join('\n')+'\n\nEstimasi umum, uji saat latihan.';
+ LAST={txt:txt,lines:lines,setup:setup,sub:sub,st:[[f(c.fluid/1000,1)+' L','cairan'],[f(c.ct)+' g','karbo'],[f(c.na)+' mg','natrium'],[c.n+'x '+c.sd+'m','stop']]};
+ $('#wa').href='https://wa.me/?text='+encodeURIComponent(txt);
+ $('#cp').onclick=copyTxt;$('#im').onclick=makeImg;
+}
+function copyTxt(){var b=$('#cp');var ok=function(){b.textContent='Tersalin'};var fb=function(){$('#pv').innerHTML='<textarea readonly rows="12" style="width:100%"></textarea>';var t=$('#pv textarea');t.value=LAST.txt;t.select();b.textContent='Salin manual dari kotak'};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(LAST.txt).then(ok,fb);else fb()}
+function wrap(x,t,mw){var w=t.split(' '),l='',o=[];w.forEach(function(s){var tt=l?l+' '+s:s;if(x.measureText(tt).width>mw&&l){o.push(l);l=s}else l=tt});o.push(l);return o}
+function card(){
+ var W=1080,P=56,F='Archivo,system-ui,sans-serif',m=document.createElement('canvas').getContext('2d');
+ m.font='400 30px '+F;var sl=[];LAST.setup.forEach(function(s){wrap(m,s,W-2*P-30).forEach(function(l,i){sl.push((i?'   ':'- ')+l)})});
+ var H=P+230+130+60+sl.length*44+90+LAST.lines.length*56+120;
+ var cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
+ x.fillStyle='#eaf0ee';x.fillRect(0,0,W,H);
+ var y=P+54;x.fillStyle='#12201d';x.font='800 60px '+F;x.fillText('Bekal gowes '+S.km+' km',P,y);
+ y+=48;x.fillStyle='#52645f';x.font='400 28px '+F;x.fillText(LAST.sub,P,y);
+ y+=44;var bw=(W-2*P-48)/4;
+ LAST.st.forEach(function(s,i){var bx=P+i*(bw+16);x.fillStyle='#fbfdfc';x.fillRect(bx,y,bw,120);x.fillStyle='#12201d';x.font='800 38px '+F;x.fillText(s[0],bx+16,y+58);x.fillStyle='#52645f';x.font='400 24px '+F;x.fillText(s[1],bx+16,y+94)});
+ y+=120+64;x.fillStyle='#12201d';x.font='800 36px '+F;x.fillText('Setup bekal',P,y);
+ x.font='400 30px '+F;y+=14;sl.forEach(function(l){y+=44;x.fillText(l,P,y)});
+ y+=70;x.font='800 36px '+F;x.fillText('Timeline',P,y);y+=20;
+ var col={stop:'#f2b705',gel:'#0b6e68',warn:'#b4421a','':'#0b6e68'};
+ LAST.lines.forEach(function(l){y+=56;x.fillStyle=col[l.c];x.beginPath();x.arc(P+10,y-10,l.c==='stop'?10:7,0,7);x.fill();x.fillStyle='#12201d';x.font='800 30px '+F;x.fillText(l.t,P+36,y);x.font='400 28px '+F;x.fillStyle='#52645f';x.fillText(l.k,P+160,y);x.fillStyle='#12201d';x.fillText(l.h,P+330,y)});
+ y+=70;x.fillStyle='#52645f';x.font='400 24px '+F;x.fillText('Estimasi umum, bukan saran medis. Uji semua bekal saat latihan.',P,y);
+ return cv;
+}
+function makeImg(){
+ var cv=card();$('#pv').innerHTML='<img alt="Kartu bekal gowes" style="width:100%;border-radius:12px;margin-top:12px"><div class="actions" style="margin-top:12px"><button class="btn" id="dl">Unduh PNG</button><button class="btn" id="sh" hidden>Bagikan gambar</button></div><div class="hint">Tidak bisa unduh? Tekan lama gambar untuk menyimpan.</div>';
+ $('#pv img').src=cv.toDataURL('image/png');
+ var fn='bekal-gowes-'+S.km+'km.png';
+ $('#dl').onclick=function(){cv.toBlob(function(b){var dlb=function(){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove()};if(typeof claude==='undefined'||!claude.use){dlb();return}claude.use('downloads').then(function(d){if(d)d.save({filename:fn,data:b}).catch(function(){});else dlb()},dlb)},'image/png')};
+ if(navigator.canShare&&navigator.share){cv.toBlob(function(b){var file=new File([b],fn,{type:'image/png'});if(navigator.canShare({files:[file]})){var s=$('#sh');s.hidden=false;s.onclick=function(){navigator.share({files:[file]}).catch(function(){})}}},'image/png')}
+}
+function sync(){
+ document.querySelectorAll('[data-k]').forEach(function(el){
+  var k=el.dataset.k;
+  if(el.classList.contains('chips')){el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===String(S[k]))})}
+  else el.value=S[k];
+ });
+ var h='';for(var i=0;i<S.nb;i++){h+='<select data-b="'+i+'" aria-label="Bidon '+(i+1)+'" style="margin-bottom:8px">'+['karbo','elek','air'].map(function(o){return '<option value="'+o+'"'+(S.b[i]===o?' selected':'')+'>Bidon '+(i+1)+': '+BL[o]+'</option>'}).join('')+'</select>'}
+ $('#bots').innerHTML=h;
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('.chips button');if(!b)return;
+ var g=b.parentElement,k=g.dataset.k;S[k]=g.dataset.t==='n'?+b.dataset.v:b.dataset.v;sync();render();
+});
+document.addEventListener('input',function(e){
+ var el=e.target;if(!el.dataset)return;
+ if(el.dataset.b!==undefined){S.b[+el.dataset.b]=el.value;render();return}
+ var k=el.dataset.k;if(!k||el.classList.contains('chips'))return;var v=el.value;
+ if(k==='start'){if(v)S.start=v}
+ else if(el.tagName==='SELECT'){S[k]=(k==='nb'||k==='size')?+v:v;if(k==='nb')sync()}
+ else{var x=parseFloat(v);if(!isNaN(x)&&(x>0||(k==='elev'&&x>=0)))S[k]=x}
+ render();
+});
+sync();render();
+</script>
+</body>
+</html>
